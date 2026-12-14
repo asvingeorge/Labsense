@@ -88,7 +88,6 @@ export default function ChatBox({
   health,
   file,
   gemini,
-  setGemini,
 }) {
   const [text, setText] = useState("");
   const feed = useRef();
@@ -180,21 +179,15 @@ export default function ChatBox({
         </div>
         <div className="mode">
           {health?.gemini ? (
-            <label>
-              <input
-                type="checkbox"
-                checked={gemini}
-                onChange={(e) => setGemini(e.target.checked)}
-              />
-              Send your question, relevant extracted report rows and matched
-              educational sources to Gemini to draft an answer. The PDF file
-              and chat history are not sent.
-            </label>
+            <span>
+              Gemini uses your question, extracted report results and matched
+              sources to draft answers. The PDF and chat history are not sent.
+            </span>
           ) : (
             <>
               <Layers />
               {health?.pieces
-                ? "Local sources · Gemini optional"
+                ? "Local sources · add a Gemini key for AI answers"
                 : "Start the backend and index sources for explanations"}
             </>
           )}

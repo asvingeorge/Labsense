@@ -72,7 +72,7 @@ class Session(BaseModel):
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=800)
     session_id: str | None = None
-    use_gemini: bool = False
+    use_gemini: bool = True
 
 
 class Answer(Session):

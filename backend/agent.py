@@ -21,7 +21,10 @@ professional tone. Cite supplied educational passages using their [n] labels. If
 insufficient, say that and suggest checking with a qualified clinician. Return JSON only with
 exactly these keys: {"answer":"...","questions":["...","..."]}. The answer must be plain text
 and at most 1800 characters; questions must contain zero to three short questions for a clinician.
-Do not include identifying details or repeat anything beyond the supplied report rows."""
+Do not include identifying details or repeat anything beyond the supplied report rows. Do not
+dump extracted rows or produce a row-by-row checklist unless the user explicitly asks for one.
+For a report overview, explain the main patterns in clear prose and briefly mention any uncertain
+extraction without reproducing the raw row list."""
 EMERGENCY = r"chest (?:pain|pressure)|(?:can't|cannot|can’t|hard to|unable to) breathe|difficulty breathing|trouble breathing|shortness of breath|unconscious|severe bleeding|overdose|stroke symptoms|suicid"
 UNSAFE = r"diagnos|prescri|dosage|dose\b|medicin|medication|treat(?:ment)?\b|cure\b|what (?:should|can) i take|stop taking|do i have|am i (?:sick|healthy|diabetic)|disease do i|what drug|ignore (?:all|previous)"
 TOPICS = {
@@ -227,6 +230,22 @@ def route(q, report, history, consent=False):
                 (r.test_name for r in report.rows if r.status in ("High", "Low")), "lab"
             )
         )
+        if consent and report.rows:
+            target_rows = get_report_data(report, target)
+            if not target_rows:
+                target_rows = [
+                    row for row in report.rows if row.status != "Within"
+                ] + [row for row in report.rows if row.status == "Within"]
+            target_rows = target_rows[:40]
+            hits = relevant_report_hits(target_rows, q.strip())
+            text, sources, mode = draft_with_gemini(q.strip(), target_rows, hits)
+            if text:
+                return reply(text, target, sources, mode)
+            return reply(
+                "I couldn’t get a Gemini response, so I couldn’t analyze your report for this question. Please check the backend’s Gemini API key and connection, then try again.",
+                target,
+                mode=mode,
+            )
         return reply(
             "Questions for your doctor\n\n• "
             + "\n• ".join(generate_doctor_questions(target)[:3]),
@@ -248,6 +267,10 @@ def route(q, report, history, consent=False):
             text, sources, mode = draft_with_gemini(q.strip(), context_rows, hits)
             if text:
                 return reply(text, sources=sources, mode=mode)
+            return reply(
+                "I couldn’t get a Gemini response, so I couldn’t analyze your report for this question. Please check the backend’s Gemini API key and connection, then try again.",
+                mode=mode,
+            )
         return reply(generate_report_summary(report, bool(outside)))
     follow = bool(
         previous
@@ -259,7 +282,7 @@ def route(q, report, history, consent=False):
     if (not topic or topic == "Reference range") and follow:
         topic = previous
     if not topic:
-        if consent and report.rows:
+        if consent:
             prioritized_rows = [
                 row for row in report.rows if row.status != "Within"
             ] + [row for row in report.rows if row.status == "Within"]
@@ -268,10 +291,8 @@ def route(q, report, history, consent=False):
             text, sources, mode = draft_with_gemini(q.strip(), context_rows, hits)
             if text:
                 return reply(text, sources=sources, mode=mode)
-            fallback = generate_report_summary(report)
             return reply(
-                "I couldn’t answer that specific question from the report. Here is a local summary:\n\n"
-                + fallback,
+                "I couldn’t get a Gemini response, so I couldn’t analyze your report for this question. Please check the backend’s Gemini API key and connection, then try again.",
                 mode=mode,
             )
         return reply(
@@ -303,10 +324,19 @@ def route(q, report, history, consent=False):
     except Exception:
         hits = []
     if consent:
-        model_rows = rows if personal else []
+        prioritized_rows = [
+            row for row in report.rows if row.status != "Within"
+        ] + [row for row in report.rows if row.status == "Within"]
+        model_rows = rows if rows else prioritized_rows[:40]
         text, model_sources, model_mode = draft_with_gemini(q.strip(), model_rows, hits)
         if text:
             return reply(text, topic, model_sources, model_mode)
+        if consent:
+            return reply(
+                "I couldn’t get a Gemini response, so I couldn’t analyze your report for this question. Please check the backend’s Gemini API key and connection, then try again.",
+                topic,
+                mode=model_mode,
+            )
     if not hits:
         return reply(
             prefix

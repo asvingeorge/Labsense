@@ -53,8 +53,8 @@ export default function App() {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(""),
     [tab, setTab] = useState("report");
-  const [gemini, setGemini] = useState(false),
-    [reset, setReset] = useState(0);
+  const gemini = true;
+  const [reset, setReset] = useState(0);
   useEffect(() => {
     const check = () =>
       request("/")
@@ -225,7 +225,7 @@ export default function App() {
       const a = await request("/ask", "POST", {
         session_id: id,
         question: q,
-        use_gemini: gemini && !!health?.gemini,
+        use_gemini: true,
       });
       if (!id) setSession({ session_id: a.session_id });
       setContext(a.context || []);
@@ -380,7 +380,7 @@ export default function App() {
           </section>
           <ChatBox
             key={reset}
-            {...{ messages, ask, clear, busy, gemini, setGemini, health, file }}
+            {...{ messages, ask, clear, busy, gemini, health, file }}
           />
         </div>
         <footer>
