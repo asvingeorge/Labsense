@@ -1,0 +1,28 @@
+Complete blood count|complete-blood-count-cbc|CBC|A complete blood count measures several parts of blood, including red cells, white cells and platelets. Doctors look for patterns across these measurements.
+Complete blood count|complete-blood-count-cbc|Haemoglobin|Haemoglobin is the protein in red blood cells that carries oxygen. A lower concentration means there is less of this protein in a given volume of blood. The result alone cannot explain why.
+Complete blood count|complete-blood-count-cbc|RBC|RBC is the red blood cell count. Red cells carry oxygen to tissues. The count is one part of a complete blood count.
+Complete blood count|complete-blood-count-cbc|WBC|WBC means white blood cell count. These cells help fight infection. A high count can have several explanations, including infection, and does not identify a cause on its own.
+Complete blood count|complete-blood-count-cbc|Platelets|Platelets help blood form clots to stop bleeding. The platelet count measures how many are present in a volume of blood.
+Complete blood count|complete-blood-count-cbc|Haematocrit|Haematocrit is the share of blood volume made up of red blood cells. It complements the haemoglobin and red cell measurements.
+Red blood cell indices|red-blood-cell-rbc-indices|MCV|MCV describes the average size of red blood cells. A low MCV means the average cell is smaller than the lab interval suggests.
+Red blood cell indices|red-blood-cell-rbc-indices|MCH|MCH describes how much haemoglobin an average red blood cell carries.
+Red blood cell indices|red-blood-cell-rbc-indices|MCHC|MCHC describes how concentrated haemoglobin is inside red blood cells.
+Blood differential|blood-differential|Neutrophils|Neutrophils are white blood cells that help fight infection. A percentage describes their share of all white blood cells.
+Blood differential|blood-differential|Lymphocytes|Lymphocytes are white blood cells involved in immune defence. Their percentage and their absolute count are different measurements.
+Blood glucose test|blood-glucose-test|Fasting blood sugar|Fasting blood sugar measures glucose after a period without eating. Food and preparation can affect how a result is interpreted.
+Blood glucose test|blood-glucose-test|Random blood sugar|Random blood sugar measures glucose at the time of collection. The timing of meals can affect the result.
+Haemoglobin A1c test|hemoglobin-a1c-hba1c-test|HbA1c|HbA1c measures the share of haemoglobin with glucose attached. It reflects average blood sugar over the past few months rather than a single moment.
+Cholesterol levels|cholesterol-levels|Total cholesterol|Total cholesterol is an overall blood cholesterol measurement. Your clinician can interpret it alongside HDL, LDL and other risk factors.
+Cholesterol levels|cholesterol-levels|HDL|HDL carries cholesterol back to the liver. A clinician considers this result alongside other blood fats.
+Cholesterol levels|cholesterol-levels|LDL|LDL carries cholesterol in the blood. High levels can contribute to deposits inside arteries over time.
+Triglycerides test|triglycerides-test|Triglycerides|Triglycerides are fats your body stores for energy. Higher levels can be one factor in cardiovascular risk.
+Creatinine test|creatinine-test|Creatinine|Creatinine is waste from normal muscle activity. The kidneys filter it from blood. Muscle mass can also influence the result.
+Blood urea nitrogen|bun-blood-urea-nitrogen|Urea|Urea is waste formed when the body breaks down protein. The kidneys remove it. Urea and blood urea nitrogen are reported differently.
+Uric acid test|uric-acid-test|Uric acid|Uric acid forms when the body breaks down substances called purines. Most leaves through the kidneys.
+Liver function tests|liver-function-tests|ALT|ALT is an enzyme found mainly in the liver. A higher level can accompany liver cell injury but cannot establish the cause.
+Liver function tests|liver-function-tests|AST|AST is an enzyme found in the liver and other tissues. A raised result alone cannot show where it came from.
+Liver function tests|liver-function-tests|Bilirubin|Bilirubin is produced when old red cells break down. The liver helps the body remove it.
+TSH test|tsh-thyroid-stimulating-hormone-test|TSH|TSH is a signal from the pituitary gland that tells the thyroid to make hormones. Other thyroid results can help explain a change in TSH.
+Triiodothyronine tests|triiodothyronine-t3-tests|T3|T3 is a thyroid hormone that helps control how the body uses energy. Total and free T3 measure different forms.
+Thyroxine test|thyroxine-t4-test|T4|T4 is a hormone made by the thyroid. It helps regulate energy use. Total and free T4 results are different measurements.
+Understanding lab results|how-to-understand-your-lab-results|Reference range|A reference range is a comparison interval based on results from a reference group. Laboratories can use different methods and intervals. A result outside the interval is not a diagnosis. A result inside it cannot guarantee good health.

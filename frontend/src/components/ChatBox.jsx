@@ -1,0 +1,198 @@
+import { useRef, useEffect, useState } from "react";
+import {
+  Sparkles,
+  Trash2,
+  Copy,
+  Check,
+  ArrowUp,
+  ClipboardList,
+  ChartNoAxesColumn,
+  Stethoscope,
+  Droplet,
+  BookOpen,
+  ArrowUpRight,
+  Layers,
+} from "lucide-react";
+const suggestions = [
+  [ClipboardList, "Summarise my report"],
+  [ChartNoAxesColumn, "Which results are outside the reference range?"],
+  [Droplet, "Explain my haemoglobin"],
+  [BookOpen, "What does WBC mean?"],
+  [Stethoscope, "What should I ask my doctor?"],
+];
+function Answer({ m }) {
+  const [copy, setCopy] = useState("");
+  async function save() {
+    try {
+      await navigator.clipboard.writeText(m.answer);
+      setCopy("Copied");
+    } catch {
+      setCopy("Select text to copy");
+    }
+    setTimeout(() => setCopy(""), 2000);
+  }
+  if (m.user) return <div className="user">{m.answer}</div>;
+  return (
+    <article>
+      <Sparkles />
+      <div>
+        <div className="answer">
+          {m.answer.split("\n").map((line, i) => (
+            <div key={i}>
+              {[
+                "What it measures",
+                "Ask your doctor",
+                "Report summary",
+                "Questions for your doctor",
+                "Outside the printed range",
+              ].includes(line) ||
+              (!i && line.includes("· page")) ? (
+                <strong>{line}</strong>
+              ) : (
+                line || <br />
+              )}
+            </div>
+          ))}
+        </div>
+        {!!m.sources.length && (
+          <details>
+            <summary>Sources ({m.sources.length})</summary>
+            {m.sources.map((s, i) => (
+              <p key={i}>
+                <a href={s.url} target="_blank" rel="noreferrer">
+                  [{i + 1}] {s.source} · {s.title}
+                </a>
+                <small>
+                  {s.section} · {s.review}
+                </small>
+              </p>
+            ))}
+          </details>
+        )}
+        <div className="meta">
+          {m.mode}
+          <button onClick={save} aria-label="Copy response">
+            {copy ? <Check /> : <Copy />}
+            {copy}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+export default function ChatBox({
+  messages,
+  ask,
+  clear,
+  busy,
+  health,
+  file,
+  groq,
+  setGroq,
+}) {
+  const [text, setText] = useState("");
+  const feed = useRef();
+  useEffect(() => {
+    const el = feed.current;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages, busy]);
+  function send() {
+    if (text.trim() && !busy) {
+      ask(text);
+      setText("");
+    }
+  }
+  return (
+    <section className="right">
+      <div className="bar">
+        <Sparkles />
+        <h2>Labsense assistant</h2>
+        <button
+          className="icon"
+          disabled={!!busy || !messages.length}
+          onClick={clear}
+          title="Clear chat"
+        >
+          <Trash2 />
+        </button>
+      </div>
+      <div ref={feed} className="feed" aria-live="polite">
+        {!messages.length ? (
+          <div className="welcome">
+            <div className="orb">
+              <Sparkles />
+            </div>
+            <h1>{file ? "Your report is ready" : "How can I help?"}</h1>
+            <p>
+              {file
+                ? "Choose a question below or select a test in your report to explore the result."
+                : "Upload your laboratory report to get started, or ask a general question about medical terminology."}
+            </p>
+            <div className="suggestions">
+              {suggestions.map(([Icon, q]) => (
+                <button key={q} disabled={!!busy} onClick={() => ask(q)}>
+                  <Icon />
+                  {q}
+                  <ArrowUpRight />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((m, i) => <Answer m={m} key={i} />)
+        )}
+        {busy === "ask" && <div className="typing">Checking sources…</div>}
+      </div>
+      <div className="compose">
+        <div className="input">
+          <textarea
+            rows="1"
+            aria-label="Ask Labsense"
+            placeholder="Ask about a result or lab term…"
+            maxLength={800}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              ) {
+                e.preventDefault();
+                send();
+              }
+            }}
+          />
+          <button
+            className="primary"
+            aria-label="Send question"
+            disabled={!text.trim() || !!busy}
+            onClick={send}
+          >
+            <ArrowUp />
+          </button>
+        </div>
+        <div className="mode">
+          {health?.groq ? (
+            <label>
+              <input
+                type="checkbox"
+                checked={groq}
+                onChange={(e) => setGroq(e.target.checked)}
+              />
+              Use external Groq for topics and sources only. PDF and chat stay
+              local.
+            </label>
+          ) : (
+            <>
+              <Layers />
+              {health?.pieces
+                ? "Local sources · Groq optional"
+                : "Start the backend and index sources for explanations"}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

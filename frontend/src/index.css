@@ -1,0 +1,110 @@
+:root {
+  font:
+    14px "Manrope Variable",
+    sans-serif;
+  color-scheme: light;
+  --bg: #f2f7f9;
+  --paper: #fff;
+  --ink: #152f47;
+  --muted: #5c7284;
+  --line: #dfe8ed;
+  --accent: #087b74;
+  --wash: #eef9f7;
+  --tint: #f7fafc;
+  --dash: #99cfc9;
+  --shadow: 0 6px 24px #204b6608;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1722;
+  --paper: #122433;
+  --ink: #e4f2fc;
+  --muted: #a2b9c8;
+  --line: #293e4d;
+  --accent: #65dac7;
+  --wash: #163738;
+  --tint: #162b3b;
+  --dash: #336d71;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 10% 0%, #5ccaba11, transparent 60%), var(--bg);
+  margin: 0;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+.primary {
+  background: none;
+  padding: 0;
+  border: none;
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.18s;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+button:enabled:hover,
+a {
+  color: var(--accent);
+}
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #4eabdd;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke-width: 1.85;
+}
+.primary,
+button.primary:enabled:hover {
+  color: white;
+  background: #087f78;
+  border-radius: 11px;
+  padding: 11px 17px;
+  font-size: 13px;
+}
+button.primary:enabled:hover,
+.drop:hover .primary {
+  background: #006d68;
+  transform: translateY(-1px);
+}
+.icon {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  color: var(--muted);
+  flex: none;
+}
+.icon:enabled:hover {
+  background: var(--wash);
+}
+small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 500;
+}
