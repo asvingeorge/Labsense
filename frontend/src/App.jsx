@@ -179,7 +179,6 @@ export default function App() {
       setConversationId(null);
       setTab("report");
       setReset((x) => x + 1);
-      setGemini(false);
     });
   }
   function upload(input) {
