@@ -72,7 +72,7 @@ class Session(BaseModel):
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=800)
     session_id: str | None = None
-    use_groq: bool = False
+    use_gemini: bool = False
 
 
 class Answer(Session):
@@ -124,7 +124,7 @@ def health():
         count = ingest.collection().count()
     except Exception:
         count = 0
-    return dict(status="running", pieces=count, groq=bool(os.getenv("GROQ_API_KEY")))
+    return dict(status="running", pieces=count, gemini=bool(os.getenv("GEMINI_API_KEY")))
 
 
 @app.get("/report/{session_id}", response_model=Dashboard)
@@ -199,7 +199,7 @@ def ask(q: Question):
     key = q.session_id if q.session_id is not None else create(Report())
     s = lookup(key)
     with s["mutex"]:
-        result = agent.route(q.question, s["report"], s["history"], q.use_groq)
+            result = agent.route(q.question, s["report"], s["history"], q.use_gemini)
         return Answer(
             session_id=key,
             context=s["history"].copy(),

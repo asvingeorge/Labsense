@@ -72,12 +72,13 @@ npm run dev
 
 Open [Labsense](http://localhost:5173). Use this port for local CORS. Stop each server with Ctrl+C. On subsequent runs, activate the Python environment and run Uvicorn in one terminal, then run npm run dev in the other. Repeat ingestion when updating sources.
 
-### Optional Groq integration
+### Optional Gemini integration
 
-1. Sign in to the [Groq console](https://console.groq.com/keys) and create an API key.
-2. Edit backend/.env. Put your key after GROQ_API_KEY= and keep GROQ_MODEL=openai/gpt-oss-120b or choose a model available to your account with JSON object support. Keep the key out of the frontend and source control.
-3. Restart FastAPI, refresh the page and opt in using the checkbox beneath chat. When enabled, Labsense sends your current question, up to 40 relevant extracted rows and up to 8 matching educational passages to Groq for a drafted answer. It does not send the PDF file, filename, account/session ID or prior chat history. API quotas or fees may apply.
-4. Ask about a result in the uploaded report and check the mode below the answer. The model is instructed to preserve printed values and ranges, cite supplied educational sources, and avoid diagnosis or treatment advice. The server checks the response structure, but generated text is not clinically reviewed and can be wrong. Safety refusals and urgent-symptom handling remain local. If Groq is unavailable, Labsense falls back to indexed source text or a local report summary.
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Put it in `backend/.env` as `GEMINI_API_KEY=...` and set `GEMINI_MODEL=gemini-3.8-flash`. Never put the key in frontend settings or source control.
+3. For Render, add `GEMINI_API_KEY` and `GEMINI_MODEL` in the service's Environment settings. A key in your local `.env` is not available to Render.
+4. Restart or redeploy the API, refresh Labsense and opt in using the checkbox beneath chat. When enabled, Labsense sends your current question, up to 40 relevant extracted rows and up to 8 matching educational passages to Gemini for a drafted answer. It does not send the PDF file, filename, account/session ID or prior chat history. API quotas or fees may apply.
+5. The model is instructed to preserve printed values and ranges, cite supplied educational sources, and avoid diagnosis or treatment advice. The server checks the response structure, but generated text is not clinically reviewed and can be wrong. Safety refusals and urgent-symptom handling remain local. If Gemini is unavailable, Labsense falls back to indexed source text or a local report summary.
 
 ## Supabase accounts and saved history
 
@@ -115,12 +116,12 @@ The API keeps an active working session in memory for up to 30 idle minutes. Sav
 | backend/extractor.py | PyPDF text and date checks, pdfplumber tables and lines, aliases, units, page references and warning lines |
 | backend/analyzer.py | Decimal comparisons, flags, review reasons and counts |
 | backend/docs and ingest.py | Educational content, chunking, metadata, local embeddings and ChromaDB |
-| backend/agent.py | Intent routing, report-aware retrieval, optional consent-based Groq drafting, source citations and local fallbacks |
+| backend/agent.py | Intent routing, report-aware retrieval, optional consent-based Gemini drafting, source citations and local fallbacks |
 | sample_reports | Three fictional PDFs. Optional generate.py uses ReportLab to regenerate them. Copy updated PDFs to frontend/public for the embedded sample |
 
 **Report path.** The API reads a PDF of at most 10 MB and 25 pages, closes the upload and keeps extracted rows in a random session. Values and bounds use strings to preserve printed precision. Decimal arithmetic compares only compatible units and a single applicable range. A pair includes both endpoints. One-sided operators preserve strictness. No default normal ranges, conversions, diagnoses or overall health scores are generated.
 
-**Question path.** A bounded Python router selects safety, summary, doctor questions, definition or result tools. It retains up to six topic references for follow-ups. Local retrieval filters by canonical topic and ranks passages using ChromaDB. With consent, the Groq SDK receives the current question, relevant extracted rows and matching educational passages, then drafts a JSON answer and clinician questions. The server validates the response structure and attaches citations from retrieved metadata. This can still misstate evidence and is not clinically validated. Without consent, answers remain local and use retrieved source text.
+**Question path.** A bounded Python router selects safety, summary, doctor questions, definition or result tools. It retains up to six topic references for follow-ups. Local retrieval filters by canonical topic and ranks passages using ChromaDB. With consent, the Google Gen AI SDK sends the current question, relevant extracted rows and matching educational passages to Gemini, which drafts a JSON answer and clinician questions. The server validates the response structure and attaches citations from retrieved metadata. This can still misstate evidence and is not clinically validated. Without consent, answers remain local and use retrieved source text.
 
 **Storage.** Curated documents go into backend/medical_db, collection medical_knowledge. Supabase stores each user's extracted report rows, original matching lines, warning text, chat messages and bounded topic context; the original PDF is discarded after parsing. Supabase row-level security separates account history. The backend's active sessions are in process memory for up to 30 idle minutes, with periodic cleanup; reopening a saved conversation restores its report and topic context. Theme preference stays in browser local storage. Keep one local API worker. The local API is not authenticated or production-hardened; never expose these development servers publicly.
 
@@ -148,7 +149,7 @@ Check provenance, reuse rights and clinical accuracy before indexing. Use review
 | --- | --- | --- |
 | GET | / | Status, indexed count and key presence |
 | POST | /upload | Multipart file field named file. Returns session_id, report and counts |
-| POST | /ask | JSON question, optional session_id and use_groq (default false). Returns answer, mode, session_id and sources |
+| POST | /ask | JSON question, optional session_id and use_gemini (default false). Returns answer, mode, session_id and sources |
 | GET | /report/{session_id} | Current extracted rows and counts |
 | PATCH | /report/{session_id}/{index} | Review a zero-based uncertain row with value, unit and reference_text strings |
 | DELETE | /report/{session_id} | Delete session |
@@ -163,7 +164,7 @@ python -m unittest -v
 python test_search.py
 ```
 
-The suite uses real Chroma retrieval, synthetic PDFs, FastAPI TestClient and mocked Groq responses. In frontend run npm run build to check production compilation. The development server is the intended local setup.
+The suite uses real Chroma retrieval, synthetic PDFs and FastAPI TestClient. In frontend run npm run build to check production compilation. The development server is the intended local setup.
 
 ## Limits and next steps
 

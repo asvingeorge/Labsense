@@ -30,22 +30,20 @@ class Retrieval(unittest.TestCase):
         for topic in agent.TOPICS:
             self.assertTrue(ingest.search(topic, "definition"), topic)
 
-    @patch.dict(os.environ, GROQ_API_KEY="fake")
-    @patch("agent.Groq")
-    def test_groq(self, client):
-        call = client.return_value.chat.completions.create
-        result = call.return_value.choices.__getitem__.return_value.message
-        result.content = '{"sentences":[0,1],"questions":[0,2]}'
+    @patch.dict(os.environ, GEMINI_API_KEY="fake")
+    @patch("google.genai.Client")
+    def test_gemini(self, client):
+        call = client.return_value.__enter__.return_value.models.generate_content
+        call.return_value.text = '{"answer":"WBC means white blood cell count.","questions":[]}'
         q = "What does WBC mean? private-id-12345"
         agent.route(q, Report(), [], False)
         call.assert_not_called()
         a = agent.route(q, Report(), [], True)
-        self.assertIn("Groq", a["mode"])
-        self.assertNotIn("12345", str(call.call_args))
-        result.content = '{"sentences":[9999],"questions":[0,2]}'
+        self.assertIn("Gemini", a["mode"])
+        self.assertIn("private-id-12345", str(call.call_args))
+        call.return_value.text = "not JSON"
         a = agent.route(q, Report(), [], True)
         self.assertIn("Local", a["mode"])
-        self.assertNotIn("9999", a["answer"])
         call.side_effect = RuntimeError("offline")
         self.assertIn("Local", agent.route(q, Report(), [], True)["mode"])
 

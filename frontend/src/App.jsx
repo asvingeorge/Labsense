@@ -53,7 +53,7 @@ export default function App() {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(""),
     [tab, setTab] = useState("report");
-  const [groq, setGroq] = useState(false),
+  const [gemini, setGemini] = useState(false),
     [reset, setReset] = useState(0);
   useEffect(() => {
     const check = () =>
@@ -179,7 +179,7 @@ export default function App() {
       setConversationId(null);
       setTab("report");
       setReset((x) => x + 1);
-      setGroq(false);
+      setGemini(false);
     });
   }
   function upload(input) {
@@ -225,7 +225,7 @@ export default function App() {
       const a = await request("/ask", "POST", {
         session_id: id,
         question: q,
-        use_groq: groq && !!health?.groq,
+        use_gemini: gemini && !!health?.gemini,
       });
       if (!id) setSession({ session_id: a.session_id });
       setContext(a.context || []);
@@ -380,7 +380,7 @@ export default function App() {
           </section>
           <ChatBox
             key={reset}
-            {...{ messages, ask, clear, busy, groq, setGroq, health, file }}
+            {...{ messages, ask, clear, busy, gemini, setGemini, health, file }}
           />
         </div>
         <footer>

@@ -87,8 +87,8 @@ export default function ChatBox({
   busy,
   health,
   file,
-  groq,
-  setGroq,
+  gemini,
+  setGemini,
 }) {
   const [text, setText] = useState("");
   const feed = useRef();
@@ -143,7 +143,7 @@ export default function ChatBox({
         )}
         {busy === "ask" && (
           <div className="typing">
-            {groq && health?.groq
+            {gemini && health?.gemini
               ? "Analyzing the relevant report rows and sources…"
               : "Checking indexed sources…"}
           </div>
@@ -179,22 +179,22 @@ export default function ChatBox({
           </button>
         </div>
         <div className="mode">
-          {health?.groq ? (
+          {health?.gemini ? (
             <label>
               <input
                 type="checkbox"
-                checked={groq}
-                onChange={(e) => setGroq(e.target.checked)}
+                checked={gemini}
+                onChange={(e) => setGemini(e.target.checked)}
               />
               Send your question, relevant extracted report rows and matched
-              educational sources to Groq to draft an answer. The PDF file and
-              chat history are not sent.
+              educational sources to Gemini to draft an answer. The PDF file
+              and chat history are not sent.
             </label>
           ) : (
             <>
               <Layers />
               {health?.pieces
-                ? "Local sources · Groq optional"
+                ? "Local sources · Gemini optional"
                 : "Start the backend and index sources for explanations"}
             </>
           )}
