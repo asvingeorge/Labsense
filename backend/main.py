@@ -199,7 +199,7 @@ def ask(q: Question):
     key = q.session_id if q.session_id is not None else create(Report())
     s = lookup(key)
     with s["mutex"]:
-            result = agent.route(q.question, s["report"], s["history"], q.use_gemini)
+        result = agent.route(q.question, s["report"], s["history"], q.use_gemini)
         return Answer(
             session_id=key,
             context=s["history"].copy(),
