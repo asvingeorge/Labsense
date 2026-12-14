@@ -1,10 +1,10 @@
-# Labsense
+# LabSense
 
 **Understand your reports. Ask with confidence.**
 
 A small local lab report assistant adapted from the Ask My Notes pattern. Try a fictional PDF, check its printed values, select a result for a sourced explanation and prepare questions to take to an appointment.
 
-Labsense provides educational explanations of laboratory reports. It does not replace professional medical advice, diagnosis or treatment. This is a portfolio demonstration. Use fictional or fully de-identified text PDFs. The starter material is source-referenced and has **not** been clinically reviewed. The application has not been clinically validated. Check all values against the original. For an emergency, contact local emergency services immediately.
+LabSense provides educational explanations of laboratory reports. It does not replace professional medical advice, diagnosis or treatment. This is a portfolio demonstration. Use fictional or fully de-identified text PDFs. The starter material is source-referenced and has **not** been clinically reviewed. The application has not been clinically validated. Check all values against the original. For an emergency, contact local emergency services immediately.
 
 ## Start on macOS
 
@@ -37,7 +37,7 @@ npm install
 npm run dev
 ```
 
-Open [Labsense](http://localhost:5173). Use this port for local CORS. Stop each server with Ctrl+C. On subsequent runs, activate the Python environment and run Uvicorn in one terminal, then run `npm run dev` in the other. Repeat ingestion when updating sources.
+Open [LabSense](http://localhost:5173). Use this port for local CORS. Stop each server with Ctrl+C. On subsequent runs, activate the Python environment and run Uvicorn in one terminal, then run `npm run dev` in the other. Repeat ingestion when updating sources.
 
 ## Start on Windows
 
@@ -70,19 +70,19 @@ npm install
 npm run dev
 ```
 
-Open [Labsense](http://localhost:5173). Use this port for local CORS. Stop each server with Ctrl+C. On subsequent runs, activate the Python environment and run Uvicorn in one terminal, then run npm run dev in the other. Repeat ingestion when updating sources.
+Open [LabSense](http://localhost:5173). Use this port for local CORS. Stop each server with Ctrl+C. On subsequent runs, activate the Python environment and run Uvicorn in one terminal, then run npm run dev in the other. Repeat ingestion when updating sources.
 
 ### Optional Gemini integration
 
 1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
 2. Put it in `backend/.env` as `GEMINI_API_KEY=...` and set `GEMINI_MODEL=gemini-3.8-flash`. Never put the key in frontend settings or source control.
 3. For Render, add `GEMINI_API_KEY` and `GEMINI_MODEL` in the service's Environment settings. A key in your local `.env` is not available to Render.
-4. Restart or redeploy the API, refresh Labsense and opt in using the checkbox beneath chat. When enabled, Labsense sends your current question, up to 40 relevant extracted rows and up to 8 matching educational passages to Gemini for a drafted answer. It does not send the PDF file, filename, account/session ID or prior chat history. API quotas or fees may apply.
-5. The model is instructed to preserve printed values and ranges, cite supplied educational sources, and avoid diagnosis or treatment advice. The server checks the response structure, but generated text is not clinically reviewed and can be wrong. Safety refusals and urgent-symptom handling remain local. If Gemini is unavailable, Labsense falls back to indexed source text or a local report summary.
+4. Restart or redeploy the API and refresh LabSense. LabSense sends your current question, up to 40 relevant extracted rows and up to 8 matching educational passages to Gemini for a drafted answer. It does not send the PDF file, filename, account/session ID or prior chat history. API quotas or fees may apply.
+5. The model is instructed to preserve printed values and ranges, cite supplied educational sources, and avoid diagnosis or treatment advice. The server checks the response structure, but generated text is not clinically reviewed and can be wrong. Safety refusals and urgent-symptom handling remain local.
 
 ## Supabase accounts and saved history
 
-Labsense uses Supabase Auth for sign-up/sign-in and a Supabase Postgres table for per-account history. Saved rows include extracted report values and matching source lines, chat messages, and topic context. The original PDF is not uploaded or saved. This is sensitive health information: use a Supabase project you control and review its access and retention settings before using real reports.
+LabSense uses Supabase Auth for sign-up/sign-in and a Supabase Postgres table for per-account history. Saved rows include extracted report values and matching source lines, chat messages, and topic context. The original PDF is not uploaded or saved. This is sensitive health information: use a Supabase project you control and review its access and retention settings before using real reports.
 
 1. Create a project at [Supabase](https://supabase.com/). In **SQL Editor**, open and run the contents of `supabase/schema.sql` once. The table has row-level security policies so each signed-in user can only access their own conversations.
 2. In **Authentication → URL Configuration**, set the Site URL to `http://localhost:5173` and add that same address to the Redirect URLs. Leave Email auth enabled. If email confirmation is enabled, confirm the signup email before signing in.
@@ -94,7 +94,7 @@ Labsense uses Supabase Auth for sign-up/sign-in and a Supabase Postgres table fo
    ```
 
    Edit `frontend/.env.local` and replace the Supabase URL and public key placeholders. Keep `VITE_API_URL=http://localhost:8000` for local development. Vite reads environment values when it starts, so restart `npm run dev` after editing this file.
-5. Run the API and frontend using the setup commands above, open Labsense, and create an account. New conversations, reports and chats save automatically; choose **History** to reopen or delete them.
+5. Run the API and frontend using the setup commands above, open LabSense, and create an account. New conversations, reports and chats save automatically; choose **History** to reopen or delete them.
 
 The API keeps an active working session in memory for up to 30 idle minutes. Saved Supabase conversations can be reopened after the API restarts. The local API is a development service and is not production-hardened for public deployment.
 

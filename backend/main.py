@@ -45,7 +45,7 @@ async def lifespan(app):
         await task
 
 
-app = FastAPI(title="Labsense", lifespan=lifespan)
+app = FastAPI(title="LabSense", lifespan=lifespan)
 frontend_origin = os.getenv("FRONTEND_ORIGIN", "").rstrip("/")
 allowed_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
 if frontend_origin:

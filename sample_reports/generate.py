@@ -40,7 +40,7 @@ for key, title, rows in [
     ("Combined", "Combined laboratory report", combined),
 ]:
     c = Canvas(str(Path(__file__).with_name(key + ".pdf")), pagesize=(595, 842))
-    c.setTitle("Labsense  /  " + title + "  /  Fictional")
+    c.setTitle("LabSense  /  " + title + "  /  Fictional")
 
     def label(x, y, s, size=11, bold=False, color="#193655"):
         c.setFillColor(HexColor(color))
@@ -48,7 +48,7 @@ for key, title, rows in [
         c.drawString(x, y, s)
 
     label(
-        40, 783, "Labsense     /     FICTIONAL DEMONSTRATION DATA", 11, True, "#02786B"
+        40, 783, "LabSense     /     FICTIONAL DEMONSTRATION DATA", 11, True, "#02786B"
     )
     label(40, 731, title, 25, True)
     label(40, 703, "Report date: 2026-05-18")

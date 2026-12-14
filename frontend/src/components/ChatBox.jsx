@@ -105,7 +105,7 @@ export default function ChatBox({
     <section className="right">
       <div className="bar">
         <Sparkles />
-        <h2>Labsense assistant</h2>
+        <h2>LabSense assistant</h2>
         <button
           className="icon"
           disabled={!!busy || !messages.length}
@@ -152,7 +152,7 @@ export default function ChatBox({
         <div className="input">
           <textarea
             rows="1"
-            aria-label="Ask Labsense"
+            aria-label="Ask LabSense"
             placeholder="Ask about a result or lab term…"
             maxLength={800}
             value={text}

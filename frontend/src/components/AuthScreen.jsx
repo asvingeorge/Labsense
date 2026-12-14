@@ -49,7 +49,7 @@ export default function AuthScreen() {
           </button>
         </form>
         <p className="auth-switch">
-          {mode === "login" ? "New to Labsense?" : "Already have an account?"}{" "}
+          {mode === "login" ? "New to LabSense?" : "Already have an account?"}{" "}
           <button onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); setMessage(""); }}>
             {mode === "login" ? "Create an account" : "Sign in"}
           </button>

@@ -162,7 +162,7 @@ export default function App() {
         e.name === "TimeoutError" || e.message === "signal timed out"
           ? "The backend took too long to respond. On Render, its first request after idle may take about a minute; wait for it to wake, then retry."
           : e.message === "Failed to fetch"
-          ? "Cannot reach Labsense. Check the backend URL and that the API is running."
+          ? "Cannot reach LabSense. Check the backend URL and that the API is running."
           : e.message,
       );
     } finally {
@@ -280,7 +280,7 @@ export default function App() {
     }
     await supabase.auth.signOut();
   }
-  if (!authReady) return <div className="auth-loading">Opening Labsense…</div>;
+  if (!authReady) return <div className="auth-loading">Opening LabSense…</div>;
   if (!supabase) return (
     <main className="auth-shell"><section className="auth-card">
       <div className="auth-mark"><img src="/mark.svg" alt="" /></div>
@@ -295,7 +295,7 @@ export default function App() {
         <nav>
           <div className="brand">
             <img src="/mark.svg" alt="" />
-            Labsense
+            LabSense
           </div>
           <span className="tag">
             Understand your reports. Ask with confidence.
@@ -384,7 +384,7 @@ export default function App() {
         </div>
         <footer>
           <ShieldCheck />
-          Labsense provides educational explanations of laboratory reports. It
+          LabSense provides educational explanations of laboratory reports. It
           does not replace professional medical advice, diagnosis or treatment.
         </footer>
       </main>
