@@ -75,9 +75,9 @@ Open [LabSense](http://localhost:5173). Use this port for local CORS. Stop each 
 ### Optional Gemini integration
 
 1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
-2. Put it in `backend/.env` as `GEMINI_API_KEY=...` and set `GEMINI_MODEL=gemini-3.8-flash`. Never put the key in frontend settings or source control.
+2. Put it in `backend/.env` as `GEMINI_API_KEY=...` and set `GEMINI_MODEL=gemini-3.5-flash-lite` for lower latency. Never put the key in frontend settings or source control.
 3. For Render, add `GEMINI_API_KEY` and `GEMINI_MODEL` in the service's Environment settings. A key in your local `.env` is not available to Render.
-4. Restart or redeploy the API and refresh LabSense. LabSense sends your current question, up to 40 relevant extracted rows and up to 8 matching educational passages to Gemini for a drafted answer. It does not send the PDF file, filename, account/session ID or prior chat history. API quotas or fees may apply.
+4. Restart or redeploy the API and refresh LabSense. LabSense sends your current question, up to 40 relevant extracted rows and up to 4 matching educational passages to Gemini for a drafted answer. It does not send the PDF file, filename, account/session ID or prior chat history. API quotas or fees may apply.
 5. The model is instructed to preserve printed values and ranges, cite supplied educational sources, and avoid diagnosis or treatment advice. The server checks the response structure, but generated text is not clinically reviewed and can be wrong. Safety refusals and urgent-symptom handling remain local.
 
 ## Supabase accounts and saved history

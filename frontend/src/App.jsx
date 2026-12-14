@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Sun,
   Moon,
@@ -49,12 +49,25 @@ export default function App() {
     [session, setSession] = useState(null);
   const [file, setFile] = useState(""),
     [messages, setMessages] = useState([]);
+  const [pdfUrl, setPdfUrl] = useState("");
+  const pdfUrlRef = useRef("");
   const [context, setContext] = useState([]);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(""),
     [tab, setTab] = useState("report");
   const gemini = true;
   const [reset, setReset] = useState(0);
+  function clearPdfPreview() {
+    if (pdfUrlRef.current) URL.revokeObjectURL(pdfUrlRef.current);
+    pdfUrlRef.current = "";
+    setPdfUrl("");
+  }
+  useEffect(
+    () => () => {
+      if (pdfUrlRef.current) URL.revokeObjectURL(pdfUrlRef.current);
+    },
+    [],
+  );
   useEffect(() => {
     const check = () =>
       request("/")
@@ -128,6 +141,7 @@ export default function App() {
       setConversationId(null);
       setSession(null);
       setFile("");
+      clearPdfPreview();
       setMessages([]);
       setContext([]);
     }
@@ -142,6 +156,7 @@ export default function App() {
     const timer = setTimeout(() => {
       setSession(null);
       setFile("");
+      clearPdfPreview();
       setMessages([]);
       setContext([]);
       setConversationId(null);
@@ -176,6 +191,7 @@ export default function App() {
       setSession(null);
       setMessages([]);
       setContext([]);
+      clearPdfPreview();
       setConversationId(null);
       setTab("report");
       setReset((x) => x + 1);
@@ -195,6 +211,10 @@ export default function App() {
       data.append("file", input);
       const next = await request("/upload", "POST", data);
       if (id) await request("/report/" + id, "DELETE").catch(() => {});
+      clearPdfPreview();
+      const url = URL.createObjectURL(input);
+      pdfUrlRef.current = url;
+      setPdfUrl(url);
       setSession(next);
       setMessages([]);
       setContext([]);
@@ -243,6 +263,7 @@ export default function App() {
     await run("restore", async () => {
       const restored = await request("/restore", "POST", { report: item.report || EMPTY_REPORT, context: item.context || [] });
       setSession(restored);
+      clearPdfPreview();
       setFile(item.file_name || "");
       setMessages(item.messages || []);
       setContext(item.context || []);
@@ -379,7 +400,7 @@ export default function App() {
           </section>
           <ChatBox
             key={reset}
-            {...{ messages, ask, clear, busy, gemini, health, file }}
+            {...{ messages, ask, clear, busy, gemini, health, file, pdfUrl, upload }}
           />
         </div>
         <footer>

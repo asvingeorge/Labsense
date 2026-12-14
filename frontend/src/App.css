@@ -263,6 +263,35 @@ h1 {
 .compose {
   padding: 12px 25px 16px;
 }
+.attachment-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 25px 9px;
+}
+.pdf-view {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--accent);
+  padding: 8px 11px;
+  font-size: 12px;
+}
+.pdf-view svg {
+  width: 15px;
+  height: 15px;
+}
+.attached-name,
+.pdf-unavailable {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .input {
   border: 1px solid var(--line);
   border-radius: 17px;
@@ -289,6 +318,18 @@ textarea::placeholder {
 }
 .input button {
   padding: 10px;
+}
+.input .attach {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent);
+}
+.input .attach:hover {
+  background: var(--wash);
 }
 .mode,
 footer,
@@ -552,6 +593,9 @@ form input {
   }
   .compose {
     padding: 10px;
+  }
+  .attachment-row {
+    padding: 0 8px 8px;
   }
   .suggestions button {
     padding: 10px;

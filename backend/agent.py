@@ -140,7 +140,7 @@ def draft_with_gemini(question, rows, hits):
     ]
     source_items = [
         {"id": i + 1, "topic": metadata.get("topic", ""), "text": text}
-        for i, (text, metadata) in enumerate(hits[:8])
+        for i, (text, metadata) in enumerate(hits[:4])
     ]
     payload = {
         "question": question,
@@ -157,12 +157,12 @@ def draft_with_gemini(question, rows, hits):
             http_options=types.HttpOptions(timeout=60000),
         ) as client:
             result = client.models.generate_content(
-                model=os.getenv("GEMINI_MODEL") or "gemini-3.8-flash",
+                model=os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite",
                 contents=json.dumps(payload),
                 config=types.GenerateContentConfig(
                     system_instruction=ANSWER_SYSTEM,
                     temperature=0.2,
-                    max_output_tokens=1024,
+                    max_output_tokens=640,
                     response_mime_type="application/json",
                 ),
             )
@@ -181,14 +181,14 @@ def draft_with_gemini(question, rows, hits):
         if questions:
             answer += "\n\nQuestions to discuss with your clinician\n• " + "\n• ".join(questions)
         answer += "\n\nEducational information only."
-        return answer, [metadata for _, metadata in hits[:8]], "Gemini · report-grounded draft"
+        return answer, [metadata for _, metadata in hits[:4]], "Gemini · report-grounded draft"
     except Exception as exc:
         logger.warning("Gemini request failed (%s)", type(exc).__name__)
         mode = "Gemini unavailable"
     return None, [], mode
 
 
-def relevant_report_hits(rows, question, limit=8):
+def relevant_report_hits(rows, question, limit=4):
     hits = []
     seen = set()
     for row in rows:

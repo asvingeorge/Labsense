@@ -5,6 +5,8 @@ import {
   Copy,
   Check,
   ArrowUp,
+  Plus,
+  FileText,
   ClipboardList,
   ChartNoAxesColumn,
   Stethoscope,
@@ -88,9 +90,12 @@ export default function ChatBox({
   health,
   file,
   gemini,
+  pdfUrl,
+  upload,
 }) {
   const [text, setText] = useState("");
   const feed = useRef();
+  const uploadInput = useRef();
   useEffect(() => {
     const el = feed.current;
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
@@ -149,7 +154,44 @@ export default function ChatBox({
         )}
       </div>
       <div className="compose">
+        {(file || pdfUrl) && (
+          <div className="attachment-row">
+            {pdfUrl ? (
+              <button
+                className="pdf-view"
+                type="button"
+                onClick={() => window.open(pdfUrl, "_blank", "noopener,noreferrer")}
+              >
+                <FileText /> View PDF
+              </button>
+            ) : (
+              <span className="pdf-unavailable">PDF preview unavailable for saved history</span>
+            )}
+            <span className="attached-name" title={file}>{file}</span>
+          </div>
+        )}
         <div className="input">
+          <input
+            ref={uploadInput}
+            hidden
+            type="file"
+            accept=".pdf,application/pdf"
+            onChange={(event) => {
+              const selected = event.target.files?.[0];
+              if (selected) upload(selected);
+              event.target.value = "";
+            }}
+          />
+          <button
+            className="attach"
+            type="button"
+            aria-label="Upload a PDF"
+            title="Upload a PDF"
+            disabled={!!busy}
+            onClick={() => uploadInput.current?.click()}
+          >
+            <Plus />
+          </button>
           <textarea
             rows="1"
             aria-label="Ask LabSense"
