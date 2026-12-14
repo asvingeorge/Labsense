@@ -26,7 +26,7 @@ async function request(path, method = "GET", data) {
     method,
     headers: form ? {} : { "Content-Type": "application/json" },
     body: form ? data : JSON.stringify(data),
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(120000),
   });
   const result = await res.json();
   if (!res.ok)
@@ -159,8 +159,10 @@ export default function App() {
       await fn();
     } catch (e) {
       setError(
-        e.message === "Failed to fetch"
-          ? "Cannot reach Labsense. Start the backend and retry."
+        e.name === "TimeoutError" || e.message === "signal timed out"
+          ? "The backend took too long to respond. On Render, its first request after idle may take about a minute; wait for it to wake, then retry."
+          : e.message === "Failed to fetch"
+          ? "Cannot reach Labsense. Check the backend URL and that the API is running."
           : e.message,
       );
     } finally {

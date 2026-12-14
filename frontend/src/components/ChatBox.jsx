@@ -141,7 +141,13 @@ export default function ChatBox({
         ) : (
           messages.map((m, i) => <Answer m={m} key={i} />)
         )}
-        {busy === "ask" && <div className="typing">Checking sources…</div>}
+        {busy === "ask" && (
+          <div className="typing">
+            {groq && health?.groq
+              ? "Analyzing the relevant report rows and sources…"
+              : "Checking indexed sources…"}
+          </div>
+        )}
       </div>
       <div className="compose">
         <div className="input">
@@ -180,8 +186,9 @@ export default function ChatBox({
                 checked={groq}
                 onChange={(e) => setGroq(e.target.checked)}
               />
-              Use external Groq for topics and sources only. PDF and chat stay
-              local.
+              Send your question, relevant extracted report rows and matched
+              educational sources to Groq to draft an answer. The PDF file and
+              chat history are not sent.
             </label>
           ) : (
             <>
