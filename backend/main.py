@@ -46,9 +46,13 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Labsense", lifespan=lifespan)
+frontend_origin = os.getenv("FRONTEND_ORIGIN", "").rstrip("/")
+allowed_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+if frontend_origin:
+    allowed_origins.append(frontend_origin)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=allowed_origins,
     allow_methods=["GET", "POST", "DELETE", "PATCH"],
     allow_headers=["Content-Type"],
 )
