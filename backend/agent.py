@@ -3,6 +3,7 @@
 import os
 import re
 import json
+import logging
 from dotenv import load_dotenv
 from analyzer import NAMES
 import ingest
@@ -32,6 +33,7 @@ TOPICS = {
     "CBC": "complete blood count",
     "Reference range": "reference (?:range|interval)s?|normal range",
 }
+logger = logging.getLogger(__name__)
 
 
 def get_report_data(report, topic):
@@ -122,7 +124,7 @@ def compose(topic, intent, hits, questions):
 def draft_with_gemini(question, rows, hits):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
-        return None, [], "Local · Gemini key missing"
+        return None, [], "Gemini API key missing"
     report_rows = [
         {
             "test": row.test_name,
@@ -145,12 +147,15 @@ def draft_with_gemini(question, rows, hits):
         "report_rows": report_rows,
         "educational_sources": source_items,
     }
-    mode = "Local · Gemini reply unavailable"
+    mode = "Gemini unavailable"
     try:
         from google import genai
         from google.genai import types
 
-        with genai.Client(api_key=key) as client:
+        with genai.Client(
+            api_key=key,
+            http_options=types.HttpOptions(timeout=60000),
+        ) as client:
             result = client.models.generate_content(
                 model=os.getenv("GEMINI_MODEL") or "gemini-3.8-flash",
                 contents=json.dumps(payload),
@@ -177,8 +182,9 @@ def draft_with_gemini(question, rows, hits):
             answer += "\n\nQuestions to discuss with your clinician\n• " + "\n• ".join(questions)
         answer += "\n\nEducational information only."
         return answer, [metadata for _, metadata in hits[:8]], "Gemini · report-grounded draft"
-    except Exception:
-        mode = "Local · check Gemini key, model, or connection"
+    except Exception as exc:
+        logger.warning("Gemini request failed (%s)", type(exc).__name__)
+        mode = "Gemini unavailable"
     return None, [], mode
 
 
